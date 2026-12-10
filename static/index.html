@@ -2,65 +2,186 @@
 <!DOCTYPE html>
 <html lang="hi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RRB NTPC Daily Practice</title>
-    <style>
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #f1f5f9;
-            color: #1e293b;
-            text-align: center;
-        }
-        header {
-            background: #123b70;
-            color: white;
-            padding: 28px 15px;
-        }
-        h1 { margin: 0; }
-        .container {
-            max-width: 700px;
-            margin: 35px auto;
-            padding: 20px;
-        }
-        .card {
-            background: white;
-            padding: 30px 20px;
-            border-radius: 14px;
-            box-shadow: 0 3px 12px #0001;
-        }
-        .status {
-            color: #15803d;
-            font-weight: bold;
-        }
-        footer {
-            margin-top: 40px;
-            padding: 18px;
-            color: #64748b;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RRB NTPC Daily Practice</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#172554}
+header{background:#123b70;color:white;padding:25px 15px;text-align:center}
+header h1{margin:0}
+header p{margin-bottom:0}
+main{max-width:850px;margin:25px auto;padding:15px}
+.card{background:white;padding:22px;border-radius:14px;box-shadow:0 3px 12px #0001;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.menu{border:1px solid #dbeafe;text-align:left}
+.menu h3{margin-top:0}
+button{padding:12px 17px;border:0;border-radius:8px;background:#174b86;color:white;cursor:pointer;margin:5px}
+button:hover{background:#0c315e}
+.option{display:block;width:100%;text-align:left;background:#e8eef7;color:#172554;margin:9px 0}
+.option:disabled{cursor:default;opacity:1}
+.correct{background:#bbf7d0!important}
+.wrong{background:#fecaca!important}
+.hidden{display:none}
+#message{font-weight:bold;margin-top:15px}
+footer{text-align:center;padding:20px;color:#64748b}
+</style>
 </head>
 <body>
-    <header>
-        <h1>RRB NTPC Daily Practice</h1>
-        <p>Your Daily Railway Exam Preparation</p>
-    </header>
+<header>
+<h1>RRB NTPC Daily Practice</h1>
+<p>Learn • Practice • Improve</p>
+<p>रेलवे परीक्षा की तैयारी अब रोज़ आसान तरीके से</p>
+</header>
 
-    <div class="container">
-        <div class="card">
-            <h2>स्वागत है! Welcome</h2>
-            <p>अब आपकी RRB NTPC Practice Website का Home Page तैयार है।</p>
-            <p>यहाँ आपको मिलेगा:</p>
-            <p>📚 Daily New Questions</p>
-            <p>📝 100 Questions Mock Test</p>
-            <p>⏱️ Timer और Negative Marking</p>
-            <p>📊 Score और Answer Explanation</p>
-            <p>📖 Previous Test History</p>
-            <p class="status">Website Home Page Loaded Successfully!</p>
-        </div>
-    </div>
+<main>
+<div class="card">
+<h2>स्वागत है! Welcome</h2>
+<p>अपनी तैयारी शुरू करने के लिए नीचे विकल्प चुनें।</p>
+<div class="grid">
+<div class="card menu">
+<h3>📚 Daily Practice</h3>
+<p>रोज़ नए प्रश्नों का अभ्यास करें।</p>
+<button onclick="showSection('daily')">Start Daily Practice</button>
+</div>
+<div class="card menu">
+<h3>📝 Mock Test</h3>
+<p>100 प्रश्नों की परीक्षा दें।</p>
+<button onclick="showSection('mock')">Start Mock Test</button>
+</div>
+<div class="card menu">
+<h3>📊 Test History</h3>
+<p>अपने पुराने टेस्ट का रिकॉर्ड देखें।</p>
+<button onclick="showSection('history')">View History</button>
+</div>
+<div class="card menu">
+<h3>⚙️ Admin Panel</h3>
+<p>नए प्रश्न जोड़ने की सुविधा।</p>
+<button onclick="showSection('admin')">Open Admin</button>
+</div>
+</div>
+</div>
 
-    <footer>RRB NTPC Daily Practice | Learn • Practice • Improve</footer>
+<section id="daily" class="card hidden">
+<h2>Daily Questions / दैनिक प्रश्न</h2>
+<button onclick="setLang('hi')">हिंदी</button>
+<button onclick="setLang('en')">English</button>
+<button onclick="loadQuestions()">Refresh Questions</button>
+<p id="status">प्रश्न लोड हो रहे हैं...</p>
+<h3 id="subject"></h3>
+<h2 id="question">Loading...</h2>
+<div id="options"></div>
+<p id="message"></p>
+<p id="explanation"></p>
+<button onclick="nextQuestion()">Next Question →</button>
+</section>
+
+<section id="mock" class="card hidden">
+<h2>100 Questions Mock Test</h2>
+<p>यह सुविधा अगले चरण में चालू की जाएगी।</p>
+<p>इसमें Timer, Negative Marking और Result शामिल होंगे।</p>
+</section>
+
+<section id="history" class="card hidden">
+<h2>Test History</h2>
+<p>पुराने टेस्ट का रिकॉर्ड अगले चरण में जोड़ा जाएगा।</p>
+</section>
+
+<section id="admin" class="card hidden">
+<h2>Admin Panel</h2>
+<p>प्रश्न जोड़ने की सुविधा अगले चरण में सुरक्षित तरीके से जोड़ी जाएगी।</p>
+</section>
+</main>
+
+<footer>RRB NTPC Daily Practice | Learn • Practice • Improve</footer>
+
+<script>
+let questions=[],current=0,lang='hi',score=0,answered=false;
+
+function showSection(id){
+document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
+document.getElementById(id).classList.remove('hidden');
+if(id==='daily' && questions.length===0)loadQuestions();
+}
+
+function setLang(l){
+lang=l;
+if(questions.length)showQuestion();
+}
+
+async function loadQuestions(){
+document.getElementById('status').textContent='प्रश्न लोड हो रहे हैं...';
+try{
+const r=await fetch('/api/daily');
+if(!r.ok)throw new Error('API Error '+r.status);
+const data=await r.json();
+questions=data.questions||[];
+current=0;score=0;
+document.getElementById('score')?.textContent;
+if(!questions.length){
+document.getElementById('status').textContent='अभी प्रश्न उपलब्ध नहीं हैं।';
+return;
+}
+document.getElementById('status').textContent='कुल '+questions.length+' प्रश्न उपलब्ध हैं।';
+showQuestion();
+}catch(e){
+document.getElementById('status').textContent='प्रश्न लोड नहीं हुए: '+e.message;
+}
+}
+
+function showQuestion(){
+if(current>=questions.length){
+document.getElementById('question').textContent='अभ्यास पूरा हुआ! / Practice Complete!';
+document.getElementById('options').innerHTML='';
+document.getElementById('subject').textContent='';
+document.getElementById('message').textContent='आपका स्कोर: '+score+'/'+questions.length;
+document.getElementById('explanation').textContent='';
+return;
+}
+answered=false;
+const q=questions[current];
+document.getElementById('subject').textContent=q.subject||'';
+document.getElementById('question').textContent=(current+1)+'. '+(lang==='hi'?q.question_hi:q.question_en);
+document.getElementById('message').textContent='';
+document.getElementById('explanation').textContent='';
+const opts=lang==='hi'?q.options_hi:q.options_en;
+document.getElementById('options').innerHTML='';
+opts.forEach((op,i)=>{
+const b=document.createElement('button');
+b.className='option';
+b.textContent=String.fromCharCode(65+i)+'. '+op;
+b.onclick=()=>checkAnswer(i,q);
+document.getElementById('options').appendChild(b);
+});
+}
+
+function checkAnswer(i,q){
+if(answered)return;
+answered=true;
+const correct=Number(q.answer_index);
+const buttons=document.querySelectorAll('#daily .option');
+buttons.forEach((b,n)=>{
+b.disabled=true;
+if(n===correct)b.classList.add('correct');
+if(n===i&&i!==correct)b.classList.add('wrong');
+});
+if(i===correct){
+score++;
+document.getElementById('message').textContent='सही उत्तर! Correct Answer!';
+}else{
+document.getElementById('message').textContent='गलत उत्तर। सही उत्तर: '+(lang==='hi'?q.options_hi[correct]:q.options_en[correct]);
+}
+document.getElementById('explanation').textContent=lang==='hi'?q.explanation_hi:q.explanation_en;
+}
+
+function nextQuestion(){
+if(!answered&&current<questions.length){
+document.getElementById('message').textContent='पहले एक विकल्प चुनिए।';
+return;
+}
+current++;
+showQuestion();
+}
+</script>
 </body>
 </html>
