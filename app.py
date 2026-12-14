@@ -28,14 +28,33 @@ def health(): return {"ok":True,"database_configured":bool(db)}
 def questions(limit:int=100):
     return client().table("questions").select("*").order("created_at",desc=True).limit(min(limit,500)).execute().data
 @app.get("/api/daily")
+
+@app.get("/api/daily")
 def daily():
-    today=date.today().isoformat()
-    rows=client().table("questions").select("*").eq("exam_date",today).execute().data
-    if len(rows)<20:
-        more=client().table("questions").select("*").is_("exam_date","null").order("created_at",desc=True).limit(100).execute().data
-        seen={q["id"] for q in rows}; rows += [q for q in more if q["id"] not in seen]
+    today = date.today().isoformat()
+
+    rows = client().table("questions").select("*").eq(
+        "exam_date", today
+    ).execute().data or []
+
+    if len(rows) < 20:
+        more = client().table("questions").select("*").order(
+            "created_at", desc=True
+        ).limit(100).execute().data or []
+
+        seen = {q["id"] for q in rows}
+        rows += [q for q in more if q["id"] not in seen]
+
     random.shuffle(rows)
-    return {"date":today,"fresh_count":sum(q.get("exam_date")==today for q in rows),"questions":rows[:20]}
+
+    return {
+        "date": today,
+        "fresh_count": sum(
+            q.get("exam_date") == today for q in rows
+        ),
+        "questions": rows[:20]
+    }
+
 @app.post("/api/admin/questions")
 def add_questions(items:list[Q],x_admin_password:str=Header(default="")):
     check(x_admin_password)
