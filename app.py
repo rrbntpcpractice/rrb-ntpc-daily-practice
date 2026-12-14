@@ -28,33 +28,21 @@ def health(): return {"ok":True,"database_configured":bool(db)}
 def questions(limit:int=100):
     return client().table("questions").select("*").order("created_at",desc=True).limit(min(limit,500)).execute().data
 @app.get("/api/daily")
-
-@app.get("/api/daily")
-@app.get("/api/daily")
 def daily():
     today = date.today().isoformat()
-
     rows = (
         client()
         .table("questions")
         .select("*")
         .limit(1000)
         .execute()
-        .data
-    ) or []
-
+        .data ) or []
     random.shuffle(rows)
-
-    return {
-        "date": today,
+    return {"date": today,
         "total_questions": len(rows),
         "fresh_count": sum(
-            q.get("exam_date") == today for q in rows
-        ),
-        "questions": rows
-    }
-
-
+            q.get("exam_date") == today for q in rows ),
+        "questions": rows }
 @app.post("/api/admin/questions")
 def add_questions(items:list[Q],x_admin_password:str=Header(default="")):
     check(x_admin_password)
