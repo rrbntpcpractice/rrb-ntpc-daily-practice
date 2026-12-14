@@ -30,30 +30,30 @@ def questions(limit:int=100):
 @app.get("/api/daily")
 
 @app.get("/api/daily")
+@app.get("/api/daily")
 def daily():
     today = date.today().isoformat()
 
-    rows = client().table("questions").select("*").eq(
-        "exam_date", today
-    ).execute().data or []
-
-    if len(rows) < 20:
-        more = client().table("questions").select("*").order(
-            "created_at", desc=True
-        ).limit(100).execute().data or []
-
-        seen = {q["id"] for q in rows}
-        rows += [q for q in more if q["id"] not in seen]
+    rows = (
+        client()
+        .table("questions")
+        .select("*")
+        .limit(1000)
+        .execute()
+        .data
+    ) or []
 
     random.shuffle(rows)
 
     return {
         "date": today,
+        "total_questions": len(rows),
         "fresh_count": sum(
             q.get("exam_date") == today for q in rows
         ),
-        "questions": rows[:20]
+        "questions": rows
     }
+
 
 @app.post("/api/admin/questions")
 def add_questions(items:list[Q],x_admin_password:str=Header(default="")):
